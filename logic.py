@@ -44,12 +44,12 @@ class Logic(QMainWindow, Ui_MainWindow):
 
         self.open_Button.clicked.connect(self.openAccount)
         self.exit_Button.clicked.connect(self.closeAccount)
-        #self.confirm_Button.clicked.connect(//confirm function name)
+        self.confirm_Button.clicked.connect(self.confirmActivity)
 
     def openAccount(self):
         self.account.setName(self.first_Entry.text(), self.last_Entry.text())
         self.account.setPassword(self.pass_Entry.text())
-        print(self.account)
+        self.account.setBalance(0.0)
 
         if not self.repass_Entry.isEnabled(): #not currently trying to create new account
             index = self.whereAccountIs()
@@ -183,8 +183,41 @@ class Logic(QMainWindow, Ui_MainWindow):
         self.confirm_Button.setEnabled(1)
         self.log_Text.setText("")
 
-    #def confirm function name():
-        #///DO NOT CALL IT THIS
-        #pass
+    def confirmActivity(self):
+        _prev = self.account.getBalance()
+        if self.options_Combo.currentText() == "Withdraw": #withdraw
+            _enoughBal = True
+            try:
+                if float(self.amount_Entry.text()) <= 0.0: raise ValueError
+                _enoughBal = self.account.withdraw(float(self.amount_Entry.text()))
+            except:
+                self.about_Label.setText("Please enter a number greater than 0")
+            else:
+                if _enoughBal:
+                    self.about_Label.setText("What would you like to do today?")
+                    self.bal_Label.setText(f"${self.account.getBalance():.2f}")
+                    self.addToLog(_prev)
+                else:
+                    self.about_Label.setText("Too Low Amount or Balance")
+
+        elif self.options_Combo.currentText() == "Deposit": #deposit
+            _notTooLow = True
+            try:
+                _notTooLow = self.account.deposit(float(self.amount_Entry.text()))
+            except:
+                self.about_Label.setText("Please enter a number")
+            else:
+                if _notTooLow:
+                    self.about_Label.setText("What would you like to do today?")
+                    self.bal_Label.setText(f"${self.account.getBalance():.2f}")
+                    self.addToLog(_prev)
+                else: #tried to deposit 0 or less
+                    self.about_Label.setText("Please enter a number greater than 0")
+        print(self.account.getBalance())
+        self.amount_Entry.setText("")
+
+    def addToLog(self, prev):
+        _text = self.log_Text.toPlainText()
+        self.log_Text.setText(f"{self.options_Combo.currentText()}: ${float(self.amount_Entry.text()):.2f} |{prev:.2f} -> {self.account.getBalance():.2f}|\n" +_text)
 
 

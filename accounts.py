@@ -10,7 +10,7 @@ class Account():
 
 
     def withdraw(self, amount):
-        if amount > self.__balance or amount <= 0:
+        if amount > self.__balance or amount < 0.01:
             return False
         else:
             self.__balance -= amount
@@ -18,7 +18,7 @@ class Account():
 
 
     def deposit(self, amount):
-        if amount <= 0:
+        if amount < 0.01:
             return False
         else:
             self.__balance += amount
@@ -48,4 +48,4 @@ class Account():
         if self.__balance <0: self.__balance =0
 
     def __str__(self):
-        return f"FirstName: {self.__firstName}, LastName: {self.__lastName}\nPassword: {self.__password}\nBalance: {self.__balance}"
+        return f"FirstName: {self.__firstName}, LastName: {self.__lastName}\nPassword: {self.__password}\nBalance: {self.__balance:.2f}\n"
