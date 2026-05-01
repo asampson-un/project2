@@ -18,11 +18,14 @@ from gui import *
 #when pass is wrong(name is correct) set hello label to "incorrect password"
 
 class Logic(QMainWindow, Ui_MainWindow):
-    def __init__(self):
+    def __init__(self) -> None:
+        """
+        Initialize window and make buttons usable
+        """
         super().__init__()
         self.setupUi(self)
-        self.account = Account()
-        self.prevAccount = Account()
+        self.account :Account = Account()
+        self.prevAccount :Account = Account()
 
 
         self.repass_Entry.setEnabled(0)
@@ -39,28 +42,31 @@ class Logic(QMainWindow, Ui_MainWindow):
         self.bal_Label.setText("")
 
         #create file if it does not exist
-        _file = open("accounts.txt", "a+")
+        _file :object = open("accounts.txt", "a+")
         _file.close()
 
         self.open_Button.clicked.connect(self.openAccount)
         self.exit_Button.clicked.connect(self.closeAccount)
         self.confirm_Button.clicked.connect(self.confirmActivity)
 
-    def openAccount(self):
+    def openAccount(self) -> None:
+        """
+        OPen account details if account exists, if not attempt to create new account
+        """
         self.account.setName(self.first_Entry.text(), self.last_Entry.text())
         self.account.setPassword(self.pass_Entry.text())
         self.account.setBalance(0.0)
 
         if not self.repass_Entry.isEnabled(): #not currently trying to create new account
-            index = self.whereAccountIs()
+            index :int = self.whereAccountIs()
             if not index== -1: #account exists
                 #if password given is same as password in file(index+1) keep going(if not dont + give warning of wrong password)
                 #keep going: open all account stuff, allow withdraw and deposit + exit account/confirm
-                actualPass = ""
+                actualPass :str = ""
                 with open("accounts.txt", "r") as file:
                     for (_idx, line) in enumerate(file):
                         if _idx == index+1:
-                            _pass = line.rstrip()
+                            _pass :str = line.rstrip()
                             actualPass =  _pass.replace("Password: ", "")
 
                 if actualPass == self.account.getPassword():
@@ -95,10 +101,13 @@ class Logic(QMainWindow, Ui_MainWindow):
                 self.repass_Entry.setEnabled(0)
                 self.openAccount()
 
-    def closeAccount(self):
-        index = self.whereAccountIs()
+    def closeAccount(self) -> None:
+        """
+        Update account information in file and disable activity widgets and enable account opening widgets
+        """
+        index :int = self.whereAccountIs()
         if not index == -1: #replace balance (index+2) with new value
-            prevLines = ""
+            prevLines :str = ""
             #get all lines before rewrite
             with open("accounts.txt", "r") as file: prevLines = file.readlines()
             with open("accounts.txt", "w") as file:
@@ -132,7 +141,11 @@ class Logic(QMainWindow, Ui_MainWindow):
         self.bal_Label.setText("")
 
 
-    def whereAccountIs(self):
+    def whereAccountIs(self) -> int:
+        """
+        Find where account info is in the accounts file give -1 if not found
+        :return: index of account info
+        """
         #if account exists give a num for which line in file
         #line under will have password
         #line under that will have balance
@@ -143,14 +156,17 @@ class Logic(QMainWindow, Ui_MainWindow):
                     return _idx
         return -1
 
-    def keepGoing(self):
+    def keepGoing(self) -> None:
+        """
+        enable all activity widgets with account information and disable all account opening widgets
+        """
         # get balance from account file
-        index = self.whereAccountIs()
+        index :int = self.whereAccountIs()
         if not index == -1:
             with open("accounts.txt", "r") as file:
                 for (_idx, line) in enumerate(file):
                     if _idx == index + 2:
-                        _bal = line.rstrip()
+                        _bal :str = line.rstrip()
                         self.account.setBalance(float(_bal.replace("Balance: ", "")))
 
         #open all account activities and allow for main processes
@@ -183,10 +199,13 @@ class Logic(QMainWindow, Ui_MainWindow):
         self.confirm_Button.setEnabled(1)
         self.log_Text.setText("")
 
-    def confirmActivity(self):
-        _prev = self.account.getBalance()
+    def confirmActivity(self) ->None:
+        """
+        Withdraw/Deposit from account if amount is greater than 0.0
+        """
+        _prev :float = self.account.getBalance()
         if self.options_Combo.currentText() == "Withdraw": #withdraw
-            _enoughBal = True
+            _enoughBal :bool = True
             try:
                 if float(self.amount_Entry.text()) <= 0.0: raise ValueError
                 _enoughBal = self.account.withdraw(float(self.amount_Entry.text()))
@@ -201,7 +220,7 @@ class Logic(QMainWindow, Ui_MainWindow):
                     self.about_Label.setText("Too Low Amount or Balance")
 
         elif self.options_Combo.currentText() == "Deposit": #deposit
-            _notTooLow = True
+            _notTooLow :bool = True
             try:
                 _notTooLow = self.account.deposit(float(self.amount_Entry.text()))
             except:
@@ -213,10 +232,13 @@ class Logic(QMainWindow, Ui_MainWindow):
                     self.addToLog(_prev)
                 else: #tried to deposit 0 or less
                     self.about_Label.setText("Please enter a number greater than 0")
-        print(self.account.getBalance())
         self.amount_Entry.setText("")
 
-    def addToLog(self, prev):
+    def addToLog(self, prev :float) ->None:
+        """
+        Update log_Text according to just completed activity
+        :param prev: Previous balance amount
+        """
         _text = self.log_Text.toPlainText()
         self.log_Text.setText(f"{self.options_Combo.currentText()}: ${float(self.amount_Entry.text()):.2f} |{prev:.2f} -> {self.account.getBalance():.2f}|\n" +_text)
 
