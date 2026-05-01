@@ -2,20 +2,6 @@ from PyQt6.QtWidgets import *
 from accounts import Account
 from gui import *
 
-#do not use a csv for info, instead use a txt in a format like this:
-# (, -> newline)
-#FirstName: //first ,LastName: //last ,Password: //pass ,Balance: //bal
-#re search not needed when splitting each user into many lines
-
-#open button disables when account exists and is opened, reenables when user presses exit account
-#all account stuff appear when open button dissapears
-#re enter pass entry and label appear when account does not exist, open changes to CREATE
-#-open hides text changes back to OPEN, re enter hides, account stuff appear
-
-#when account doesnt exist, set hello label to "this account does not exist" and about label to "please re enter password to create account"
-#exit account should update account info with account's vars
-
-#when pass is wrong(name is correct) set hello label to "incorrect password"
 
 class Logic(QMainWindow, Ui_MainWindow):
     def __init__(self) -> None:
@@ -51,7 +37,7 @@ class Logic(QMainWindow, Ui_MainWindow):
 
     def openAccount(self) -> None:
         """
-        OPen account details if account exists, if not attempt to create new account
+        Open account details if account exists, if not attempt to create new account
         """
         self.account.setName(self.first_Entry.text(), self.last_Entry.text())
         self.account.setPassword(self.pass_Entry.text())
@@ -107,7 +93,7 @@ class Logic(QMainWindow, Ui_MainWindow):
         """
         index :int = self.whereAccountIs()
         if not index == -1: #replace balance (index+2) with new value
-            prevLines :str = ""
+            prevLines :list[str]
             #get all lines before rewrite
             with open("accounts.txt", "r") as file: prevLines = file.readlines()
             with open("accounts.txt", "w") as file:
